@@ -1,0 +1,34 @@
+; Main control function - runs repeatedly
+(defun control-loop ()
+    
+    ; Read voltage from ADC channel 2 (your switch input)
+    (let ((voltage (get-adc 2)))
+
+        ; Decide which mode to use based on voltage
+        (cond
+            
+            ; -------- NORMAL MODE --------
+            ; Triggered when voltage is high (~3.3V)
+            ((> voltage 2.5)
+                (set-current 50))   ; medium power
+
+            ; -------- ECO MODE --------
+            ; Triggered when voltage is mid (~1.4V)
+            ((> voltage 0.7)
+                (set-current 30))   ; low power
+
+            ; -------- SPORT MODE --------
+            ; Triggered when voltage is low (~0V)
+            (t
+                (set-current 70))   ; high power
+        )
+    )
+)
+
+; Main loop - runs forever while VESC is on
+(loopwhile t
+    (progn
+        (control-loop)
+        (sleep 0.02)
+    )
+)
